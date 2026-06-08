@@ -18,7 +18,7 @@ class PPGDataset(Dataset):
         self.y = np.load(y_path)
         
         # Convert to PyTorch tensors
-        self.x = torch.from_numpy(self.x).float()  # shape (N, 1, 1000)
+        self.x = torch.from_numpy(self.x).float()  # shape (N, 1, 100)
         self.y = torch.from_numpy(self.y).float().unsqueeze(1)  # shape (N, 1)
         
         print(f"Loaded {len(self.x)} samples. X shape: {self.x.shape}, Y shape: {self.y.shape}")

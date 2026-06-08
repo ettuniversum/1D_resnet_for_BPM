@@ -75,15 +75,17 @@ def process_gamer(gamer_prefix, raw_dir, fs=100):
                     bpm = 60.0 / mean_ibi
 
                     if 40.0 <= bpm <= 200.0:
-                        std_val = np.std(window)
+                        # Downsample window from 1000 to 100 samples (taking every 10th sample)
+                        window_downsampled = window[::10]
+                        std_val = np.std(window_downsampled)
                         if std_val > 1e-8:
-                            window_norm = (window - np.mean(window)) / std_val
+                            window_norm = (window_downsampled - np.mean(window_downsampled)) / std_val
                             x_list.append(window_norm.reshape(1, -1))
                             y_list.append(bpm)
 
     if len(x_list) == 0:
         return (
-            np.empty((0, 1, 1000), dtype=np.float32),
+            np.empty((0, 1, 100), dtype=np.float32),
             np.empty((0,), dtype=np.float32),
         )
 

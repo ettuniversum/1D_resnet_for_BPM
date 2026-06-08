@@ -57,10 +57,10 @@ def convert_to_tflite_int8(tf_model_dir, tflite_quant_path, val_x_path):
         indices = np.random.choice(len(val_x), size=num_calibration_samples, replace=False)
         
         for idx in indices:
-            # ONNX export format has input shape (batch_size, channels, sequence_length) -> (1, 1, 1000)
-            # The converted TensorFlow SavedModel expects channel-last format -> (1, 1000, 1)
-            sample = val_x[idx : idx + 1] # shape (1, 1, 1000)
-            sample = np.transpose(sample, (0, 2, 1)) # shape (1, 1000, 1)
+            # ONNX export format has input shape (batch_size, channels, sequence_length) -> (1, 1, 100)
+            # The converted TensorFlow SavedModel expects channel-last format -> (1, 100, 1)
+            sample = val_x[idx : idx + 1] # shape (1, 1, 100)
+            sample = np.transpose(sample, (0, 2, 1)) # shape (1, 100, 1)
             yield [sample.astype(np.float32)]
 
     # 3. Configure converter for full integer post-training quantization
