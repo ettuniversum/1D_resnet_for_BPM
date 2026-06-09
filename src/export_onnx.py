@@ -25,8 +25,8 @@ def main():
     model.eval()
     
     # 3. Create dummy input matching the model input shape (batch_size, channels, sequence_length)
-    # Batch size = 1, Channels = 1, Sequence length = 100 (10 seconds at 10Hz)
-    dummy_input = torch.randn(1, 1, 100)
+    # Batch size = 1, Channels = 1, Sequence length = 1000 (100 seconds at 10Hz)
+    dummy_input = torch.randn(1, 1, 1000)
     
     # 4. Perform the export
     print(f"Exporting model to: {onnx_path}")

@@ -53,29 +53,29 @@ def process_gamer(gamer_prefix, raw_dir, fs=100):
 
         # Process each chunk
         for chunk in chunks:
-            if len(chunk) < 1000:
+            if len(chunk) < 10000:
                 continue
 
             # Apply bandpass filter
             filtered_chunk = bandpass_filter(chunk, fs=fs)
 
-            # Segment into 10-second windows with 50% overlap
-            for start in range(0, len(filtered_chunk) - 1000 + 1, 500):
-                window = filtered_chunk[start : start + 1000]
+            # Segment into 100-second windows with 50% overlap (50-second step)
+            for start in range(0, len(filtered_chunk) - 10000 + 1, 5000):
+                window = filtered_chunk[start : start + 10000]
 
                 # Detect peaks
                 peaks, _ = find_peaks(
                     window, distance=25, prominence=np.std(window) * 0.2
                 )
 
-                # If valid heart rate (between 5 and 40 peaks in 10s -> 30 to 240 BPM)
-                if len(peaks) >= 5:
+                # If valid heart rate (between 50 and 400 peaks in 100s -> 30 to 240 BPM)
+                if len(peaks) >= 50:
                     diffs = np.diff(peaks)
                     mean_ibi = np.mean(diffs) / fs
                     bpm = 60.0 / mean_ibi
 
                     if 40.0 <= bpm <= 200.0:
-                        # Downsample window from 1000 to 100 samples (taking every 10th sample)
+                        # Downsample window from 10000 to 1000 samples (taking every 10th sample)
                         window_downsampled = window[::10]
                         std_val = np.std(window_downsampled)
                         if std_val > 1e-8:
@@ -85,7 +85,7 @@ def process_gamer(gamer_prefix, raw_dir, fs=100):
 
     if len(x_list) == 0:
         return (
-            np.empty((0, 1, 100), dtype=np.float32),
+            np.empty((0, 1, 1000), dtype=np.float32),
             np.empty((0,), dtype=np.float32),
         )
 

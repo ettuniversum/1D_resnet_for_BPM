@@ -52,7 +52,7 @@ class ResNetBlock1D(nn.Module):
 class ResNet1D(nn.Module):
     """
     1D Residual Network for regression tasks (e.g., estimating BPM from PPG segments).
-    Inputs: shape (batch, 1, 100)
+    Inputs: shape (batch, 1, 1000)
     Outputs: shape (batch, 1)
     """
     def __init__(self, block, layers, num_classes=1):
@@ -105,7 +105,7 @@ class ResNet1D(nn.Module):
         return nn.Sequential(*layers)
 
     def forward(self, x):
-        # Input shape: (batch, 1, 100)
+        # Input shape: (batch, 1, 1000)
         x = self.conv1(x)
         x = self.bn1(x)
         x = self.relu(x)
@@ -135,7 +135,7 @@ def resnet10_1d(num_classes=1):
 if __name__ == "__main__":
     # Quick sanity check
     model = resnet10_1d()
-    test_input = torch.randn(2, 1, 100)
+    test_input = torch.randn(2, 1, 1000)
     test_output = model(test_input)
     print("ResNet-1D architecture initialized successfully.")
     print(f"Input shape: {test_input.shape}")
