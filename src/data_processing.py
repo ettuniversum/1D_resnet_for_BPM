@@ -1,7 +1,8 @@
 import pandas as pd
 import numpy as np
 import os
-from scipy.signal import butter, filtfilt, find_peaks
+from scipy.signal import butter, filtfilt, find_peaks, decimate
+from scipy.interpolate import interp1d
 
 
 def bandpass_filter(data, lowcut=0.5, highcut=4.0, fs=100, order=4):
@@ -11,6 +12,23 @@ def bandpass_filter(data, lowcut=0.5, highcut=4.0, fs=100, order=4):
     high = highcut / nyq
     b, a = butter(order, [low, high], btype="band")
     return filtfilt(b, a, data)
+
+
+def simulate_esp32_constraint(original_100hz_signal):
+    # 1. Decimate: This automatically applies a low-pass anti-aliasing filter
+    # BEFORE dropping 9 out of 10 points.
+    degraded_10hz = decimate(original_100hz_signal, q=10, ftype='iir', zero_phase=True)
+    
+    # 2. Time vectors for a 10-second window
+    x_10hz = np.linspace(0, 10, num=100) 
+    x_100hz = np.linspace(0, 10, num=1000)
+    
+    # 3. Restore: Upsample back to 1000 points using Cubic Spline Interpolation.
+    # Your Kotlin app MUST perform this exact same cubic interpolation on the live 10Hz BLE data!
+    f = interp1d(x_10hz, degraded_10hz, kind='cubic')
+    simulated_100hz_tensor = f(x_100hz)
+    
+    return simulated_100hz_tensor
 
 
 def process_gamer(gamer_prefix, raw_dir, fs=100):
@@ -59,7 +77,7 @@ def process_gamer(gamer_prefix, raw_dir, fs=100):
             # Apply bandpass filter
             filtered_chunk = bandpass_filter(chunk, fs=fs)
 
-            # Segment into 10-second windows with 50% overlap
+            # Segment into 10-second windows with 50% overlap (5-second step)
             for start in range(0, len(filtered_chunk) - 1000 + 1, 500):
                 window = filtered_chunk[start : start + 1000]
 
@@ -75,9 +93,10 @@ def process_gamer(gamer_prefix, raw_dir, fs=100):
                     bpm = 60.0 / mean_ibi
 
                     if 40.0 <= bpm <= 200.0:
-                        std_val = np.std(window)
+                        simulated_window = simulate_esp32_constraint(window)
+                        std_val = np.std(simulated_window)
                         if std_val > 1e-8:
-                            window_norm = (window - np.mean(window)) / std_val
+                            window_norm = (simulated_window - np.mean(simulated_window)) / std_val
                             x_list.append(window_norm.reshape(1, -1))
                             y_list.append(bpm)
 
